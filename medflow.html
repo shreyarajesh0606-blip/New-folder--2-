@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedFlow - Hospital Pharmacy Portal</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Markdown Parser for AI Responses -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <style>
+        body { font-family: 'Inter', 'Noto Sans Kannada', sans-serif; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+        
+        @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .animate-slide-up { animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        
+        @keyframes scaleUp { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .animate-scale-up { animation: scaleUp 0.2s ease-out forwards; }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 20px rgba(13, 148, 136, 0); }
+            100% { transform: scale(0.8); box-shadow: 0 0 0 0 rgba(13, 148, 136, 0); }
+        }
+        
+        /* AI Markdown Styles */
+        .prose p { margin-bottom: 0.5em; font-size: 0.95rem; color: #334155; }
+        .prose ul { list-style-type: disc; padding-left: 1.2em; margin-bottom: 0.5em; }
+        .prose li { margin-bottom: 0.2em; }
+        .prose strong { color: #0f766e; font-weight: 600; }
+        .typing-dot { animation: typing 1.4s infinite ease-in-out both; }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+
+        /* Login Background Pattern */
+        .medical-pattern {
+            background-color: #0f766e;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23134e4a' fill-opacity='0.2'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 h-screen overflow-hidden flex flex-col">
+
+    <!-- LANGUAGE TOGGLE (Absolute) -->
+    <div class="fixed top-4 right-4 z-[60]">
+        <button onclick="toggleLanguage()" class="bg-white/90 backdrop-blur border border-slate-200 shadow-md text-teal-700 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-2 hover:bg-teal-50 transition-colors">
+            <i data-lucide="globe" class="w-3 h-3"></i>
+            <span id="lang-btn-text">ಕನ್ನಡ / EN</span>
+        </button>
+    </div>
+
+    <!-- NEW LOGIN SCREEN -->
+    <div id="login-screen" class="fixed inset-0 z-50 flex bg-white">
+        <!-- Left Side: Branding -->
+        <div class="hidden lg:flex lg:w-1/2 medical-pattern items-center justify-center p-12 relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-teal-600/90 to-teal-900/90"></div>
+            <div class="relative z-10 text-white max-w-lg">
+                <div class="bg-white/10 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 backdrop-blur-md border border-white/20">
+                    <i data-lucide="pill" class="text-white w-8 h-8"></i>
+                </div>
+                <h1 class="text-4xl font-bold mb-4" data-i18n="app_name">MedFlow Portal</h1>
+                <p class="text-teal-100 text-lg leading-relaxed mb-8" data-i18n="login_subtitle">Streamlined pharmacy management for modern healthcare facilities. Secure, fast, and efficient.</p>
+                <div class="flex gap-4 text-sm font-medium text-teal-200">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i> <span data-i18n="feature_1">Real-time Stock</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i> <span data-i18n="feature_2">AI Assistance</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Decorative circles -->
+            <div class="absolute bottom-[-10%] left-[-10%] w-64 h-64 bg-teal-500/20 rounded-full blur-3xl"></div>
+            <div class="absolute top-[-10%] right-[-10%] w-64 h-64 bg-teal-300/20 rounded-full blur-3xl"></div>
+        </div>
+
+        <!-- Right Side: Form -->
+        <div class="w-full lg:w-1/2 flex items-center justify-center p-8 bg-slate-50">
+            <div class="w-full max-w-md bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
+                <div class="text-center mb-8 lg:text-left">
+                    <h2 class="text-2xl font-bold text-slate-800" data-i18n="login_header">Customer Login</h2>
+                    <p class="text-slate-500 text-sm mt-1" data-i18n="login_desc">Enter your credentials to access the inventory.</p>
+                </div>
+                
+                <form id="login-form" class="space-y-5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1" data-i18n="full_name">Full Name</label>
+                        <div class="relative">
+                            <i data-lucide="user" class="absolute left-3 top-3 text-slate-400 w-4 h-4"></i>
+                            <input type="text" id="user-name" required placeholder="John Doe" class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none transition-all text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1" data-i18n="phone">Phone Number</label>
+                        <div class="relative">
+                            <i data-lucide="phone" class="absolute left-3 top-3 text-slate-400 w-4 h-4"></i>
+                            <input type="tel" id="user-phone" required placeholder="+91 98765 43210" class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none transition-all text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1" data-i18n="email">Email Address</label>
+                        <div class="relative">
+                            <i data-lucide="mail" class="absolute left-3 top-3 text-slate-400 w-4 h-4"></i>
+                            <input type="email" id="user-email" required placeholder="name@email.com" class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none transition-all text-sm">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-teal-600 text-white py-3 rounded-lg font-bold hover:bg-teal-700 transition-colors shadow-lg shadow-teal-600/20 flex items-center justify-center gap-2 group">
+                        <span data-i18n="login_btn">Access System</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP SCREEN (Initially Hidden) -->
+    <div id="app-screen" class="hidden flex-1 flex flex-col md:flex-row h-screen overflow-hidden relative">
+        
+        <!-- Sidebar -->
+        <div class="w-full md:w-64 bg-white border-r border-slate-200 flex-shrink-0 flex flex-col h-full z-20 shadow-md md:shadow-none hidden md:flex">
+            <div class="p-6 border-b border-slate-100">
+                <div class="flex items-center gap-2 text-teal-600 font-bold text-xl">
+                    <div class="bg-teal-600 text-white p-1.5 rounded-lg">
+                        <i data-lucide="pill" class="w-5 h-5"></i>
+                    </div>
+                    MedFlow
+                </div>
+            </div>
+
+            <div class="p-4 space-y-1 overflow-y-auto flex-1" id="category-list">
+                <!-- Categories injected by JS -->
+            </div>
+
+            <div class="p-4 border-t border-slate-100 bg-slate-50">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-teal-100 flex items-center justify-center text-teal-700 font-bold text-xs" id="avatar-initials">JD</div>
+                    <div class="overflow-hidden">
+                        <p class="text-sm font-medium text-slate-700 truncate" id="display-name">User</p>
+                        <p class="text-xs text-slate-500 truncate" id="display-email">staff@hospital.com</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden relative bg-slate-50">
+            <!-- Header (Mobile Optimized) -->
+            <div class="bg-white border-b border-slate-200 p-4 md:p-6 sticky top-0 z-30">
+                <div class="flex justify-between items-center mb-4 md:mb-0">
+                    <div class="md:hidden flex items-center gap-2 text-teal-600 font-bold text-xl">
+                        <div class="bg-teal-600 text-white p-1 rounded">
+                            <i data-lucide="pill" class="w-4 h-4"></i>
+                        </div>
+                        MedFlow
+                    </div>
+                    
+                    <div class="hidden md:block">
+                        <h1 class="text-2xl font-bold text-slate-800" id="page-title" data-i18n="all_medicines">All Medicines</h1>
+                        <p class="text-slate-500 text-sm mt-1" data-i18n="header_subtitle">Select medicines to add to the patient booking cart</p>
+                    </div>
+
+                    <button onclick="toggleCartModal()" class="md:hidden relative p-2 bg-slate-50 rounded-full">
+                        <i data-lucide="shopping-cart" class="text-slate-600 w-5 h-5"></i>
+                        <span id="mobile-cart-count" class="hidden absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full shadow-sm">0</span>
+                    </button>
+                </div>
+
+                <!-- Search & Scan Bar -->
+                <div class="flex gap-2 w-full md:w-auto md:absolute md:right-6 md:top-1/2 md:-translate-y-1/2">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4"></i>
+                        <input type="text" id="search-input" placeholder="Search medicines..." class="pl-10 pr-4 py-2.5 border border-slate-200 rounded-lg w-full md:w-72 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all text-sm shadow-sm">
+                    </div>
+                    <!-- Camera Button -->
+                    <button onclick="document.getElementById('prescription-upload').click()" class="bg-teal-600 text-white p-2.5 rounded-lg hover:bg-teal-700 transition-colors shadow-sm flex items-center justify-center gap-2 md:w-auto" title="Scan Prescription">
+                        <i data-lucide="camera" class="w-5 h-5"></i>
+                        <span class="text-sm font-medium hidden md:inline" data-i18n="scan_btn">Scan Rx</span>
+                    </button>
+                    <input type="file" id="prescription-upload" accept="image/*" capture="environment" class="hidden" onchange="handlePrescriptionScan(this)">
+                </div>
+
+                <!-- Mobile Category Scroll (Horizontal) -->
+                <div class="md:hidden mt-4 overflow-x-auto pb-2 -mx-4 px-4 flex gap-2 no-scrollbar" id="mobile-categories">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+
+            <!-- Inventory Grid -->
+            <div id="inventory-grid" class="flex-1 overflow-y-auto p-4 md:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6 content-start pb-24">
+                <!-- Items injected by JS -->
+            </div>
+
+            <!-- Cart Summary Bar (Desktop) -->
+            <div class="hidden md:flex bg-white border-t border-slate-200 p-4 items-center justify-between shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+                <div class="flex items-center gap-4">
+                    <div class="bg-teal-50 p-3 rounded-full">
+                        <i data-lucide="shopping-cart" class="text-teal-600 w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-slate-500" data-i18n="total">Total Payable</p>
+                        <p class="text-xl font-bold text-slate-800" id="footer-total">₹0</p>
+                    </div>
+                    <div class="h-8 w-px bg-slate-200 mx-2"></div>
+                    <div>
+                        <p class="text-sm text-slate-500" data-i18n="items">Items</p>
+                        <p class="font-medium text-slate-800" id="footer-count">0</p>
+                    </div>
+                </div>
+                <button onclick="toggleCartModal()" id="view-cart-btn" class="bg-teal-600 text-white px-6 py-2.5 rounded-lg font-medium hover:bg-teal-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled data-i18n="view_cart">
+                    View Cart & Checkout
+                </button>
+            </div>
+        </div>
+
+        <!-- AI Assistant FAB -->
+        <button onclick="toggleAIChat()" class="absolute bottom-6 right-6 z-30 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full p-4 shadow-lg shadow-indigo-600/30 transition-transform hover:scale-110 flex items-center justify-center gap-2 group">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+            <span class="font-semibold text-sm max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-300 whitespace-nowrap" data-i18n="ai_help">Ask AI Pharmacist</span>
+        </button>
+    </div>
+
+    <!-- AI SCAN LOADING OVERLAY -->
+    <div id="scan-overlay" class="fixed inset-0 z-50 bg-slate-900/80 hidden flex-col items-center justify-center text-white backdrop-blur-sm">
+        <div class="relative">
+            <div class="w-16 h-16 border-4 border-teal-500/30 border-t-teal-500 rounded-full animate-spin mb-4"></div>
+            <i data-lucide="scan-line" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 text-teal-400"></i>
+        </div>
+        <h3 class="text-xl font-bold" data-i18n="scanning">Analyzing Prescription...</h3>
+        <p class="text-slate-300 text-sm mt-2" data-i18n="scan_sub">Identifying medicines from your image</p>
+    </div>
+
+    <!-- SCAN RESULTS & RECOMMENDATION MODAL -->
+    <div id="scan-result-modal" class="fixed inset-0 z-[70] bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-scale-up max-h-[80vh] flex flex-col">
+            <div class="p-4 bg-teal-600 text-white flex justify-between items-center">
+                <h3 class="font-bold flex items-center gap-2">
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                    <span data-i18n="scan_results_title">Scan Results & Recommendations</span>
+                </h3>
+                <button onclick="document.getElementById('scan-result-modal').classList.add('hidden')" class="hover:bg-teal-700 p-1 rounded">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            
+            <div class="p-6 overflow-y-auto flex-1">
+                <p class="text-sm text-slate-500 mb-4" data-i18n="recommendation_desc">We found items in your prescription that are out of stock, but we have identified suitable alternatives:</p>
+                <div id="missing-items-list" class="space-y-4">
+                    <!-- Items go here -->
+                </div>
+            </div>
+            
+            <div class="p-4 border-t border-slate-100 bg-slate-50">
+                <button onclick="document.getElementById('scan-result-modal').classList.add('hidden')" class="w-full bg-slate-800 text-white py-3 rounded-lg font-bold hover:bg-slate-700 transition-colors">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI CHAT MODAL -->
+    <div id="ai-chat-modal" class="fixed bottom-24 right-6 w-96 max-w-[calc(100vw-3rem)] h-[500px] max-h-[60vh] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col z-40 hidden animate-slide-up origin-bottom-right">
+        <div class="p-4 bg-indigo-600 text-white rounded-t-2xl flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="bg-white/20 p-1.5 rounded-lg">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-sm" data-i18n="ai_help">AI Pharmacist</h3>
+                    <p class="text-xs text-indigo-200">Ask about drugs, interactions...</p>
+                </div>
+            </div>
+            <button onclick="toggleAIChat()" class="hover:bg-indigo-700 p-1 rounded-full transition-colors">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+        
+        <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50">
+            <!-- Messages go here -->
+            <div class="flex gap-2">
+                <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 text-indigo-600">
+                    <i data-lucide="bot" class="w-4 h-4"></i>
+                </div>
+                <div class="bg-white p-3 rounded-2xl rounded-tl-none border border-slate-200 shadow-sm text-sm text-slate-700">
+                    Hello! I'm your AI Pharmacist assistant. How can I help you with the inventory today?
+                </div>
+            </div>
+        </div>
+
+        <div class="p-3 bg-white border-t border-slate-100">
+            <form id="ai-chat-form" class="relative">
+                <input type="text" id="ai-chat-input" placeholder="Ask a question..." class="w-full pl-4 pr-12 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+                <button type="submit" class="absolute right-2 top-1.5 p-1.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- CART MODAL / CHECKOUT -->
+    <div id="cart-modal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm hidden flex justify-end transition-opacity duration-300">
+        <div class="bg-white w-full md:w-[450px] h-full shadow-2xl flex flex-col transform transition-transform duration-300 translate-x-full" id="cart-panel">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="shopping-bag" class="text-teal-600 w-5 h-5"></i>
+                    <h2 class="text-lg font-bold text-slate-800" data-i18n="cart_title">Your Cart</h2>
+                </div>
+                <button onclick="toggleCartModal()" class="text-slate-400 hover:text-slate-600 bg-white p-1 rounded-full border border-slate-200 hover:border-slate-300 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4">
+                <!-- Cart items injected by JS -->
+                <div class="text-center py-10 flex flex-col items-center justify-center h-full text-slate-400">
+                    <i data-lucide="shopping-cart" class="w-12 h-12 mb-3 opacity-20"></i>
+                    <p data-i18n="empty_cart">Your cart is empty</p>
+                </div>
+            </div>
+
+            <div class="p-6 border-t border-slate-100 bg-slate-50 space-y-4">
+                
+                <!-- Payment Mode Selection -->
+                <div class="bg-white p-4 rounded-xl border border-slate-200">
+                    <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3" data-i18n="payment_mode">Payment Mode</h3>
+                    <div class="flex gap-3">
+                        <label class="flex-1 relative cursor-pointer">
+                            <input type="radio" name="payment-method" value="Digital" checked class="peer sr-only">
+                            <div class="p-3 rounded-lg border border-slate-200 text-center hover:bg-slate-50 peer-checked:bg-teal-50 peer-checked:border-teal-500 peer-checked:text-teal-700 transition-all">
+                                <i data-lucide="credit-card" class="w-5 h-5 mx-auto mb-1"></i>
+                                <span class="text-xs font-semibold" data-i18n="digital">Digital</span>
+                            </div>
+                        </label>
+                        <label class="flex-1 relative cursor-pointer">
+                            <input type="radio" name="payment-method" value="Cash" class="peer sr-only">
+                            <div class="p-3 rounded-lg border border-slate-200 text-center hover:bg-slate-50 peer-checked:bg-teal-50 peer-checked:border-teal-500 peer-checked:text-teal-700 transition-all">
+                                <i data-lucide="banknote" class="w-5 h-5 mx-auto mb-1"></i>
+                                <span class="text-xs font-semibold" data-i18n="cash">Cash</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-slate-500" data-i18n="subtotal">Subtotal</span>
+                    <span class="font-medium text-slate-800" id="cart-subtotal">₹0</span>
+                </div>
+                <div class="flex justify-between items-center text-lg font-bold">
+                    <span class="text-slate-800" data-i18n="total">Total Payable</span>
+                    <span class="text-teal-600" id="cart-total">₹0</span>
+                </div>
+                <button onclick="startTransaction()" id="checkout-btn" class="w-full bg-teal-600 text-white py-3.5 rounded-lg font-bold hover:bg-teal-700 transition-all shadow-lg shadow-teal-600/20 flex items-center justify-center gap-2" disabled>
+                    <span data-i18n="proceed_btn">Proceed to Pay</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TRANSACTION SIMULATION OVERLAY -->
+    <div id="transaction-overlay" class="fixed inset-0 z-50 bg-white hidden flex-col items-center justify-center">
+        <!-- New Enhanced Animation -->
+        <div class="relative w-24 h-24 flex items-center justify-center mb-6">
+            <div class="absolute inset-0 rounded-full border-4 border-slate-100"></div>
+            <div class="absolute inset-0 rounded-full border-4 border-teal-600 border-t-transparent animate-spin"></div>
+            <i data-lucide="credit-card" class="w-8 h-8 text-teal-600 relative z-10"></i>
+        </div>
+
+        <h3 class="text-xl font-bold text-slate-800 mb-2" id="txn-status-text" data-i18n="processing">Processing Transaction...</h3>
+        
+        <!-- Progress Steps -->
+        <div class="w-64 space-y-3">
+            <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-teal-500 rounded-full transition-all duration-[2000ms] ease-out" style="width: 0%" id="txn-progress-bar"></div>
+            </div>
+            <div class="flex justify-between text-xs text-slate-400 font-medium">
+                <span data-i18n="step_verify">Verifying</span>
+                <span data-i18n="step_bank">Bank</span>
+                <span data-i18n="step_done">Complete</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUCCESS / TOKEN SCREEN -->
+    <div id="success-screen" class="fixed inset-0 z-50 bg-teal-600 hidden flex-col items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl p-8 text-center animate-fade-in relative overflow-hidden my-auto">
+            <!-- Decorative circle -->
+            <div class="absolute -top-10 -right-10 w-32 h-32 bg-teal-50 rounded-full"></div>
+            
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 text-green-600 relative z-10 animate-[pulse-ring_2s_infinite]">
+                <i data-lucide="check" class="w-8 h-8"></i>
+            </div>
+            
+            <h2 class="text-2xl font-bold text-slate-800 mb-2" data-i18n="booking_confirmed">Booking Confirmed!</h2>
+            <p class="text-slate-500 text-sm mb-6" data-i18n="order_success">Your order has been placed successfully.</p>
+            
+            <div class="bg-slate-50 border border-slate-200 border-dashed rounded-xl p-4 mb-4 relative">
+                <p class="text-xs text-slate-400 uppercase font-semibold mb-1" data-i18n="token_label">Your Token Number</p>
+                <div class="text-4xl font-black text-slate-800 tracking-wider mb-4" id="token-display">#T-000</div>
+                
+                <!-- QR Code Display -->
+                <div class="flex flex-col items-center justify-center border-t border-slate-200 pt-4 mt-2">
+                     <p class="text-[10px] text-slate-400 uppercase font-semibold mb-2" data-i18n="qr_verify">Scan to Verify</p>
+                    <img id="qr-code-img" src="" alt="Order QR Code" class="w-32 h-32 border border-slate-200 rounded-lg p-1">
+                </div>
+            </div>
+
+            <!-- Wait Timer -->
+            <div class="mb-6">
+                <p class="text-sm text-slate-500 mb-2" data-i18n="wait_message">Please wait while we prepare your order</p>
+                <div class="text-3xl font-mono font-bold text-teal-600 bg-teal-50 py-2 rounded-lg" id="countdown-timer">00:00</div>
+                <p class="text-xs text-slate-400 mt-2" data-i18n="time_range">Collect order in 4 to 8 minutes</p>
+            </div>
+
+            <!-- Note about collection -->
+            <div class="bg-amber-50 text-amber-800 text-xs px-4 py-2 rounded-lg mb-6 border border-amber-100 flex items-center justify-center gap-2">
+                <i data-lucide="info" class="w-4 h-4"></i>
+                <span data-i18n="collect_note">Please collect your order from the counter</span>
+            </div>
+
+            <div class="space-y-2 text-sm text-left mb-6 bg-slate-50 p-4 rounded-xl">
+                <div class="flex justify-between border-b border-slate-200 pb-2">
+                    <span class="text-slate-500" data-i18n="payment_type">Payment Type</span>
+                    <span class="font-bold text-slate-800" id="success-payment-type">--</span>
+                </div>
+                <div class="flex justify-between pt-2">
+                    <span class="text-slate-500" data-i18n="amount_paid">Amount Paid</span>
+                    <span class="font-bold text-teal-600" id="success-amount">₹0</span>
+                </div>
+            </div>
+
+            <!-- Gemini Feature: Discharge Summary -->
+            <div id="discharge-section" class="mb-6">
+                <button onclick="generateDischargeSummary()" id="generate-summary-btn" class="w-full bg-indigo-50 border border-indigo-100 text-indigo-700 py-3 rounded-lg font-medium hover:bg-indigo-100 transition-colors flex items-center justify-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span data-i18n="gen_summary">Generate AI Patient Instructions</span>
+                </button>
+                
+                <div id="summary-loader" class="hidden py-4 flex flex-col items-center">
+                    <div class="loader !w-6 !h-6 !border-t-indigo-600 mb-2"></div>
+                    <span class="text-xs text-slate-500">Generating customized instructions...</span>
+                </div>
+
+                <div id="discharge-content" class="hidden mt-4 text-left bg-slate-50 p-4 rounded-xl border border-slate-200 text-sm prose prose-sm max-h-60 overflow-y-auto">
+                    <!-- Content injected here -->
+                </div>
+            </div>
+
+            <button onclick="resetApp()" class="w-full bg-slate-900 text-white py-3 rounded-lg font-bold hover:bg-slate-800 transition-colors" data-i18n="book_new">
+                Book New Order
+            </button>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION TOAST -->
+    <div id="toast" class="fixed bottom-4 right-4 z-50 bg-slate-800 text-white px-4 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3">
+        <i id="toast-icon" data-lucide="info" class="w-5 h-5"></i>
+        <span id="toast-message" class="text-sm font-medium">Notification</span>
+    </div>
+
+    <script>
+        // --- TRANSLATIONS ---
+        const TRANSLATIONS = {
+            en: {
+                app_name: "MedFlow Portal",
+                login_subtitle: "Streamlined pharmacy management for modern healthcare facilities.",
+                login_header: "Customer Login",
+                login_desc: "Enter your credentials to access the inventory.",
+                feature_1: "Real-time Stock",
+                feature_2: "AI Assistance",
+                login_btn: "Access System",
+                full_name: "Full Name",
+                phone: "Phone Number",
+                email: "Email Address",
+                categories: "Categories",
+                header_subtitle: "Select medicines to add to the patient booking cart",
+                search_placeholder: "Search medicines...",
+                all_medicines: "All Medicines",
+                cart_title: "Your Cart",
+                subtotal: "Subtotal",
+                total: "Total Payable",
+                proceed_btn: "Proceed to Pay",
+                payment_mode: "Payment Mode",
+                digital: "Digital",
+                cash: "Cash",
+                booking_confirmed: "Booking Confirmed!",
+                order_success: "Your order has been placed successfully.",
+                token_label: "Your Token Number",
+                collect_note: "Please collect your order from the counter",
+                amount_paid: "Amount Paid",
+                payment_type: "Payment Type",
+                book_new: "Book New Order",
+                items: "Items",
+                view_cart: "View Cart & Checkout",
+                empty_cart: "Your cart is empty",
+                stock_out: "Out of Stock",
+                low_stock: "Low Stock",
+                in_stock: "In Stock",
+                add_cart: "Add to Cart",
+                unavailable: "Unavailable",
+                ai_help: "Ask AI Pharmacist",
+                gen_summary: "Generate AI Patient Instructions",
+                processing: "Processing Transaction...",
+                wait_message: "Please wait while we prepare your order",
+                time_range: "Collect order in 4 to 8 minutes",
+                scan_btn: "Scan Rx",
+                scanning: "Analyzing Prescription...",
+                scan_sub: "Identifying medicines from your image",
+                scan_success: "Found items from prescription",
+                scan_fail: "Could not identify medicines",
+                step_verify: "Verifying",
+                step_bank: "Bank",
+                step_done: "Complete",
+                cat_Antibiotics: "Antibiotics",
+                cat_Analgesics: "Analgesics",
+                cat_Cardiovascular: "Cardiovascular",
+                cat_Diabetes: "Diabetes",
+                cat_Respiratory: "Respiratory",
+                cat_Vitamins: "Vitamins",
+                cat_All: "All Medicines",
+                unavailable_title: "Items Not Available",
+                unavailable_desc: "The following medicines are not in stock, but our AI suggests alternatives:",
+                qr_verify: "Scan to Verify",
+                scan_results_title: "Scan Results & Recommendations",
+                recommendation_desc: "We found items in your prescription that are out of stock, but we have identified suitable alternatives:",
+                rec_unavailable: "Unavailable",
+                rec_suggestion: "Recommendation",
+                rec_reason: "Why",
+                rec_add: "Add Alternative"
+            },
+            kn: {
+                app_name: "ಮೆಡ್‌ಫ್ಲೋ ಪೋರ್ಟಲ್",
+                login_subtitle: "ಆಧುನಿಕ ಆರೋಗ್ಯ ಸೌಲಭ್ಯಗಳಿಗಾಗಿ ಸರಳೀಕೃತ ಫಾರ್ಮಸಿ ನಿರ್ವಹಣೆ.",
+                login_header: "ಗ್ರಾಹಕ ಲಾಗಿನ್",
+                login_desc: "ದಾಸ್ತಾನು ಪ್ರವೇಶಿಸಲು ನಿಮ್ಮ ರುಜುವಾತುಗಳನ್ನು ನಮೂದಿಸಿ.",
+                feature_1: "ರಿಯಲ್-ಟೈಮ್ ಸ್ಟಾಕ್",
+                feature_2: "AI ಸಹಾಯ",
+                login_btn: "ಪ್ರವೇಶಿಸಿ",
+                full_name: "ಪೂರ್ಣ ಹೆಸರು",
+                phone: "ದೂರವಾಣಿ ಸಂಖ್ಯೆ",
+                email: "ಇಮೇಲ್ ವಿಳಾಸ",
+                categories: "ವರ್ಗಗಳು",
+                header_subtitle: "ರೋಗಿಯ ಬುಕಿಂಗ್ ಕಾರ್ಟ್‌ಗೆ ಸೇರಿಸಲು ಔಷಧಿಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+                search_placeholder: "ಔಷಧಿಗಳನ್ನು ಹುಡುಕಿ...",
+                all_medicines: "ಎಲ್ಲಾ ಔಷಧಿಗಳು",
+                cart_title: "ನಿಮ್ಮ ಕಾರ್ಟ್",
+                subtotal: "ಉಪಮೊತ್ತ",
+                total: "ಪಾವತಿಸಬೇಕಾದ ಮೊತ್ತ",
+                proceed_btn: "ಪಾವತಿಸಲು ಮುಂದುವರಿಯಿರಿ",
+                payment_mode: "ಪಾವತಿ ವಿಧಾನ",
+                digital: "ಡಿಜಿಟಲ್",
+                cash: "ನಗದು",
+                booking_confirmed: "ಬುಕಿಂಗ್ ದೃಢೀಕರಿಸಲಾಗಿದೆ!",
+                order_success: "ನಿಮ್ಮ ಆರ್ಡರ್ ಅನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಇರಿಸಲಾಗಿ",
+                token_label: "ನಿಮ್ಮ ಟೋಕನ್ ಸಂಖ್ಯೆ",
+                collect_note: "ದಯವಿಟ್ಟು ಕೌಂಟರ್‌ನಿಂದ ನಿಮ್ಮ ಆರ್ಡರ್ ಸಂಗ್ರಹಿಸಿ",
+                amount_paid: "ಪಾವತಿಸಿದ ಮೊತ್ತ",
+                payment_type: "ಪಾವತಿ ಪ್ರಕಾರ",
+                book_new: "ಹೊಸ ಆರ್ಡರ್ ಮಾಡಿ",
+                items: "ವಸ್ತುಗಳು",
+                view_cart: "ಕಾರ್ಟ್ ನೋಡಿ & ಚೆಕ್ಔಟ್",
+                empty_cart: "ನಿಮ್ಮ ಕಾರ್ಟ್ ಖಾಲಿಯಾಗಿದೆ",
+                stock_out: "ಸ್ಟಾಕ್ ಇಲ್ಲ",
+                low_stock: "ಕಡಿಮೆ ಸ್ಟಾಕ್",
+                in_stock: "ಸ್ಟಾಕ್ ಇದೆ",
+                add_cart: "ಕಾರ್ಟ್‌ಗೆ ಸೇರಿಸಿ",
+                unavailable: "ಲಭ್ಯವಿಲ್ಲ",
+                ai_help: "AI ಫಾರ್ಮಾಸಿಸ್ಟ್ ಕೇಳಿ",
+                gen_summary: "AI ರೋಗಿಯ ಸೂಚನೆಗಳನ್ನು ರಚಿಸಿ",
+                processing: "ವಹಿವಾಟು ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಲಾಗುತ್ತಿದೆ...",
+                wait_message: "ನಿಮ್ಮ ಆರ್ಡರ್ ಸಿದ್ಧವಾಗುವವರೆಗೆ ದಯವಿಟ್ಟು ನಿರೀಕ್ಷಿಸಿ",
+                time_range: "4 ರಿಂದ 8 ನಿಮಿಷಗಳಲ್ಲಿ ಆರ್ಡರ್ ಸಂಗ್ರಹಿಸಿ",
+                scan_btn: "ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ",
+                scanning: "ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್ ವಿಶ್ಲೇಷಿಸಲಾಗುತ್ತಿದೆ...",
+                scan_sub: "ನಿಮ್ಮ ಚಿತ್ರದಿಂದ ಔಷಧಿಗಳನ್ನು ಗುರುತಿಸಲಾಗುತ್ತಿದೆ",
+                scan_success: "ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್‌ನಿಂದ ಔಷಧಿಗಳು ಕಂಡುಬಂದಿವೆ",
+                scan_fail: "ಔಷಧಿಗಳನ್ನು ಗುರುತಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
+                step_verify: "ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ",
+                step_bank: "ಬ್ಯಾಂಕ್",
+                step_done: "ಪೂರ್ಣಗೊಂಡಿದೆ",
+                cat_Antibiotics: "ಪ್ರತಿಜೀವಕಗಳು (Antibiotics)",
+                cat_Analgesics: "ನೋವು ನಿವಾರಕಗಳು (Analgesics)",
+                cat_Cardiovascular: "ಹೃದಯ ಸಂಬಂಧಿ (Cardiovascular)",
+                cat_Diabetes: "ಮಧುಮೇಹ (Diabetes)",
+                cat_Respiratory: "ಉಸಿರಾಟ (Respiratory)",
+                cat_Vitamins: "ವಿಟಮಿನ್ಸ್",
+                cat_All: "ಎಲ್ಲಾ ಔಷಧಿಗಳು",
+                unavailable_title: "ಲಭ್ಯವಿಲ್ಲದ ಔಷಧಗಳು",
+                unavailable_desc: "ಈ ಕೆಳಗಿನ ಔಷಧಿಗಳು ದಾಸ್ತಾನಿನಲ್ಲಿಲ್ಲ, ಆದರೆ ನಮ್ಮ AI ಪರ್ಯಾಯಗಳನ್ನು ಸೂಚಿಸಿದೆ:",
+                qr_verify: "ಪರಿಶೀಲಿಸಲು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ",
+                scan_results_title: "ಸ್ಕ್ಯಾನ್ ಫಲಿತಾಂಶಗಳು & ಶಿಫಾರಸುಗಳು",
+                recommendation_desc: "ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್‌ನಲ್ಲಿರುವ ಕೆಲವು ವಸ್ತುಗಳು ಲಭ್ಯವಿಲ್ಲ, ಆದರೆ ನಾವು ಸೂಕ್ತ ಪರ್ಯಾಯಗಳನ್ನು ಗುರುತಿಸಿದ್ದೇವೆ:",
+                rec_unavailable: "ಲಭ್ಯವಿಲ್ಲ",
+                rec_suggestion: "ಶಿಫಾರಸು",
+                rec_reason: "ಏಕೆ",
+                rec_add: "ಪರ್ಯಾಯ ಸೇರಿಸಿ"
+            }
+        };
+
+        // --- DATA ---
+        const CATEGORIES = ["All", "Antibiotics", "Analgesics", "Cardiovascular", "Diabetes", "Respiratory", "Vitamins"];
+        
+        const INVENTORY = [
+            { id: 1, name: "Amoxicillin 500mg", category: "Antibiotics", stock: 120, unit: "Capsule", price: 45, urgent: false },
+            { id: 2, name: "Paracetamol 650mg", category: "Analgesics", stock: 500, unit: "Tablet", price: 15, urgent: false },
+            { id: 3, name: "Metformin 500mg", category: "Diabetes", stock: 45, unit: "Tablet", price: 32, urgent: false },
+            { id: 4, name: "Atorvastatin 10mg", category: "Cardiovascular", stock: 200, unit: "Tablet", price: 85, urgent: false },
+            { id: 5, name: "Albuterol Inhaler", category: "Respiratory", stock: 12, unit: "Inhaler", price: 450, urgent: true },
+            { id: 6, name: "Insulin Glargine", category: "Diabetes", stock: 8, unit: "Vial", price: 1200, urgent: true },
+            { id: 7, name: "Azithromycin 250mg", category: "Antibiotics", stock: 80, unit: "Tablet", price: 60, urgent: false },
+            { id: 8, name: "Ibuprofen 400mg", category: "Analgesics", stock: 300, unit: "Tablet", price: 20, urgent: false },
+            { id: 9, name: "Vitamin D3 60k", category: "Vitamins", stock: 150, unit: "Sachet", price: 40, urgent: false },
+            { id: 10, name: "Amlodipine 5mg", category: "Cardiovascular", stock: 0, unit: "Tablet", price: 25, urgent: false },
+            { id: 11, name: "Ceftriaxone Inj", category: "Antibiotics", stock: 25, unit: "Vial", price: 150, urgent: true },
+            { id: 12, name: "Pantoprazole 40mg", category: "Analgesics", stock: 400, unit: "Tablet", price: 10, urgent: false },
+            { id: 13, name: "Saridon", category: "Analgesics", stock: 200, unit: "Tablet", price: 42, urgent: false },
+            { id: 14, name: "Augmentin 625mg", category: "Antibiotics", stock: 60, unit: "Tablet", price: 200, urgent: false },
+            { id: 15, name: "Telmisartan 40mg", category: "Cardiovascular", stock: 150, unit: "Tablet", price: 55, urgent: false },
+            { id: 16, name: "Montelukast 10mg", category: "Respiratory", stock: 90, unit: "Tablet", price: 110, urgent: false },
+            { id: 17, name: "B-Complex + Zinc", category: "Vitamins", stock: 300, unit: "Capsule", price: 35, urgent: false },
+            { id: 18, name: "Glycomet GP2", category: "Diabetes", stock: 100, unit: "Tablet", price: 75, urgent: false },
+            { id: 19, name: "Dolo 650", category: "Analgesics", stock: 450, unit: "Tablet", price: 30, urgent: false },
+            { id: 20, name: "Ascoril LS Syrup", category: "Respiratory", stock: 35, unit: "Bottle", price: 115, urgent: false },
+            { id: 21, name: "Limcee 500mg", category: "Vitamins", stock: 250, unit: "Tablet", price: 25, urgent: false }
+        ];
+
+        let state = {
+            user: null,
+            cart: [],
+            lastOrderCart: [], 
+            selectedCategory: "All",
+            searchQuery: "",
+            language: "en"
+        };
+
+        // --- DOM ELEMENTS ---
+        const loginScreen = document.getElementById('login-screen');
+        const appScreen = document.getElementById('app-screen');
+        const loginForm = document.getElementById('login-form');
+        const categoryList = document.getElementById('category-list');
+        const mobileCategories = document.getElementById('mobile-categories');
+        const inventoryGrid = document.getElementById('inventory-grid');
+        const searchInput = document.getElementById('search-input');
+        const cartModal = document.getElementById('cart-modal');
+        const cartPanel = document.getElementById('cart-panel');
+        
+        let countdownInterval;
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderCategories();
+            updateLanguageUI();
+        });
+
+        // --- GEMINI API & UTILS ---
+        
+        async function callGeminiAPI(prompt, imageData = null) {
+            const apiKey = "AIzaSyDvUvr0mHwLdTdTnfnpH7kzB2ilD9OdF_8"; // Provided Key
+            const model = imageData ? 'gemini-2.5-flash-preview-09-2025' : 'gemini-2.5-flash-preview-09-2025';
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+            let parts = [{ text: prompt }];
+            if (imageData) {
+                parts.push({
+                    inlineData: {
+                        mimeType: "image/jpeg",
+                        data: imageData
+                    }
+                });
+            }
+
+            const payload = { contents: [{ parts: parts }] };
+            // For Prescription Scanning, force JSON
+            if (imageData) {
+                payload.generationConfig = { responseMimeType: "application/json" };
+            }
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) throw new Error('API Error');
+                const data = await response.json();
+                return data.candidates[0].content.parts[0].text;
+            } catch (error) {
+                console.error('Gemini API Error:', error);
+                throw error;
+            }
+        }
+
+        // --- PRESCRIPTION SCANNING ---
+        async function handlePrescriptionScan(input) {
+            if (!input.files || !input.files[0]) return;
+            
+            const file = input.files[0];
+            const reader = new FileReader();
+            
+            document.getElementById('scan-overlay').classList.remove('hidden');
+            document.getElementById('scan-overlay').classList.add('flex');
+
+            reader.onload = async function(e) {
+                const base64Data = e.target.result.split(',')[1];
+                
+                // Create context list for Gemini
+                const inventoryList = INVENTORY.map(i => ({id: i.id, name: i.name, category: i.category})).map(JSON.stringify).join(", ");
+                
+                // Enhanced Prompt for Recommendations
+                const prompt = `Analyze this medical prescription.
+                Inventory List: [${inventoryList}]
+
+                Tasks:
+                1. Identify medicines in the image.
+                2. If a medicine matches the inventory exactly, add its ID to 'found_ids'.
+                3. If a medicine from the image is NOT in the inventory, look for a suitable alternative from the Inventory List based on pharmacological action (e.g., if Paracetamol is missing, suggest Crocin or Dolo).
+                4. Provide 'recommendations' for missing items with a deep reason.
+
+                Return JSON:
+                {
+                  "found_ids": [numbers],
+                  "recommendations": [
+                    {
+                      "missing_medicine": "string",
+                      "suggested_id": number (from inventory, or null if none),
+                      "suggested_name": "string",
+                      "reason": "string (deep explanation of why this is a good alternative)"
+                    }
+                  ]
+                }`;
+
+                try {
+                    const responseText = await callGeminiAPI(prompt, base64Data);
+                    const result = JSON.parse(responseText);
+                    
+                    let addedCount = 0;
+                    
+                    // Handle Available Items
+                    if (result.found_ids && Array.isArray(result.found_ids)) {
+                        result.found_ids.forEach(id => {
+                            if (INVENTORY.find(i => i.id === id)) {
+                                addToCart(id, false); 
+                                addedCount++;
+                            }
+                        });
+                    }
+
+                    document.getElementById('scan-overlay').classList.add('hidden');
+                    document.getElementById('scan-overlay').classList.remove('flex');
+                    
+                    if (addedCount > 0) {
+                        showToast(`${t('scan_success')} (${addedCount})`);
+                    }
+
+                    // Handle Unavailable Items (Recommendation Modal)
+                    if (result.recommendations && Array.isArray(result.recommendations) && result.recommendations.length > 0) {
+                        const listContainer = document.getElementById('missing-items-list');
+                        listContainer.innerHTML = ''; 
+                        
+                        result.recommendations.forEach(rec => {
+                            const div = document.createElement('div');
+                            div.className = "bg-slate-50 border border-slate-200 rounded-lg p-3";
+                            
+                            let actionHtml = '';
+                            if(rec.suggested_id) {
+                                actionHtml = `
+                                    <button onclick="addToCart(${rec.suggested_id}); document.getElementById('scan-result-modal').classList.add('hidden'); toggleCartModal();" 
+                                            class="mt-2 text-xs bg-teal-600 text-white px-3 py-1.5 rounded-md hover:bg-teal-700 transition-colors w-full">
+                                        ${t('rec_add')}: ${rec.suggested_name}
+                                    </button>
+                                `;
+                            }
+
+                            div.innerHTML = `
+                                <div class="flex items-start justify-between">
+                                    <div class="font-bold text-rose-600 text-sm mb-1">
+                                        <i data-lucide="x-circle" class="w-3 h-3 inline mr-1"></i>${t('rec_unavailable')}: ${rec.missing_medicine}
+                                    </div>
+                                </div>
+                                <div class="text-sm font-semibold text-slate-800 mb-1">
+                                    <i data-lucide="arrow-right" class="w-3 h-3 inline mr-1 text-teal-600"></i>${t('rec_suggestion')}: ${rec.suggested_name || "None"}
+                                </div>
+                                <p class="text-xs text-slate-500 italic border-l-2 border-teal-200 pl-2 my-2">
+                                    "${rec.reason}"
+                                </p>
+                                ${actionHtml}
+                            `;
+                            listContainer.appendChild(div);
+                        });
+                        
+                        // Re-initialize icons inside modal
+                        lucide.createIcons();
+
+                        // Show Modal
+                        document.getElementById('scan-result-modal').classList.remove('hidden');
+                    } else if (addedCount === 0) {
+                        showToast(t('scan_fail'), 'error');
+                    }
+                    
+                    if (addedCount > 0 && (!result.recommendations || result.recommendations.length === 0)) {
+                        toggleCartModal();
+                    }
+
+                } catch (error) {
+                    document.getElementById('scan-overlay').classList.add('hidden');
+                    document.getElementById('scan-overlay').classList.remove('flex');
+                    showToast("Error scanning prescription", 'error');
+                }
+                
+                input.value = '';
+            };
+            
+            reader.readAsDataURL(file);
+        }
+
+        // --- TRANSLATION LOGIC ---
+        function toggleLanguage() {
+            state.language = state.language === 'en' ? 'kn' : 'en';
+            document.getElementById('lang-btn-text').textContent = state.language === 'en' ? 'ಕನ್ನಡ / EN' : 'ENGLISH / ಕ';
+            
+            updateLanguageUI();
+            
+            renderCategories();
+            renderInventory();
+            renderCart();
+            lucide.createIcons();
+        }
+
+        function t(key) {
+            return TRANSLATIONS[state.language][key] || key;
+        }
+
+        function updateLanguageUI() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (TRANSLATIONS[state.language][key]) {
+                    el.textContent = TRANSLATIONS[state.language][key];
+                }
+            });
+            document.getElementById('search-input').placeholder = t('search_placeholder');
+        }
+
+        // --- AUTH ---
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('user-name').value;
+            const phone = document.getElementById('user-phone').value;
+            const email = document.getElementById('user-email').value;
+
+            state.user = { name, phone, email };
+            
+            document.getElementById('display-name').textContent = name;
+            document.getElementById('display-email').textContent = email;
+            document.getElementById('avatar-initials').textContent = name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+
+            loginScreen.classList.add('hidden');
+            appScreen.classList.remove('hidden');
+            renderInventory();
+            showToast(`Welcome, ${name}!`);
+        });
+
+        // --- RENDER FUNCTIONS ---
+        function renderCategories() {
+            categoryList.innerHTML = '';
+            mobileCategories.innerHTML = '';
+            
+            const header = document.createElement('p');
+            header.className = "text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 px-2";
+            header.textContent = t('categories');
+            categoryList.appendChild(header);
+
+            CATEGORIES.forEach(cat => {
+                const displayCat = cat === "All" ? t('cat_All') : (t('cat_' + cat) || cat);
+                const isActive = state.selectedCategory === cat;
+
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors mb-1 flex items-center justify-between ${isActive ? "bg-teal-50 text-teal-700" : "text-slate-600 hover:bg-slate-50"}`;
+                btn.innerHTML = `<span>${displayCat}</span> ${isActive ? '<i data-lucide="chevron-right" class="w-4 h-4"></i>' : ''}`;
+                btn.onclick = () => selectCategory(cat);
+                categoryList.appendChild(btn);
+
+                const mobBtn = document.createElement('button');
+                mobBtn.className = `whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium border transition-colors ${isActive ? "bg-teal-600 text-white border-teal-600 shadow-sm" : "bg-white text-slate-600 border-slate-200"}`;
+                mobBtn.textContent = displayCat;
+                mobBtn.onclick = () => selectCategory(cat);
+                mobileCategories.appendChild(mobBtn);
+            });
+        }
+
+        function selectCategory(cat) {
+            state.selectedCategory = cat;
+            state.searchQuery = "";
+            document.getElementById('search-input').value = "";
+            document.getElementById('page-title').textContent = cat === "All" ? t('cat_All') : (t('cat_' + cat) || cat);
+            renderCategories();
+            renderInventory();
+            document.getElementById('inventory-grid').scrollTop = 0;
+            lucide.createIcons();
+        }
+
+        function renderInventory() {
+            inventoryGrid.innerHTML = '';
+            
+            const filtered = INVENTORY.filter(item => {
+                const matchesSearch = item.name.toLowerCase().includes(state.searchQuery.toLowerCase());
+                const matchesCategory = state.selectedCategory === "All" || item.category === state.selectedCategory;
+                return matchesSearch && matchesCategory;
+            });
+
+            if (filtered.length === 0) {
+                inventoryGrid.innerHTML = `
+                    <div class="col-span-full flex flex-col items-center justify-center py-20 text-slate-400">
+                        <i data-lucide="search-x" class="w-16 h-16 mb-4 opacity-50"></i>
+                        <p class="text-lg font-medium">No medicines found</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-all flex flex-col overflow-hidden group";
+                
+                const stockText = item.stock === 0 ? t("stock_out") : (item.stock < 20 ? t("low_stock") : t("in_stock"));
+                const stockStatusClass = item.stock === 0 ? "text-rose-600 bg-rose-50" : (item.stock < 20 ? "text-amber-600 bg-amber-50" : "text-emerald-600 bg-emerald-50");
+                const buttonText = item.stock === 0 ? t("unavailable") : t("add_cart");
+
+                const displayCat = t('cat_' + item.category) || item.category;
+
+                card.innerHTML = `
+                    <div class="p-5 flex-1 relative">
+                        ${item.urgent ? '<span class="absolute top-4 right-4 px-2 py-0.5 bg-red-50 text-red-600 border border-red-100 text-[10px] font-bold uppercase tracking-wide rounded-full">Urgent</span>' : ''}
+                        
+                        <div class="text-xs font-semibold text-slate-400 uppercase mb-1 truncate">${displayCat}</div>
+                        <h3 class="font-bold text-slate-800 text-lg mb-1 group-hover:text-teal-600 transition-colors line-clamp-2">${item.name}</h3>
+                        <p class="text-sm text-slate-500 mb-4">${item.unit}</p>
+                        
+                        <div class="flex items-center justify-between mt-auto">
+                            <span class="text-xl font-bold text-slate-900">₹${item.price}</span>
+                            <span class="px-2 py-1 rounded-md text-xs font-medium ${stockStatusClass}">${stockText}</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="addToCart(${item.id})" ${item.stock === 0 ? 'disabled' : ''} class="w-full py-3 bg-slate-50 border-t border-slate-100 text-sm font-semibold text-slate-600 hover:bg-teal-600 hover:text-white transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        ${buttonText}
+                    </button>
+                `;
+                inventoryGrid.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            container.innerHTML = '';
+
+            let subtotal = 0;
+
+            if (state.cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 flex flex-col items-center justify-center h-full text-slate-400">
+                        <i data-lucide="shopping-cart" class="w-12 h-12 mb-3 opacity-20"></i>
+                        <p>${t('empty_cart')}</p>
+                    </div>
+                `;
+                document.getElementById('checkout-btn').disabled = true;
+                document.getElementById('view-cart-btn').disabled = true;
+                updateCartTotals(0);
+                lucide.createIcons();
+                return;
+            }
+
+            document.getElementById('checkout-btn').disabled = false;
+            document.getElementById('view-cart-btn').disabled = false;
+
+            state.cart.forEach(cartItem => {
+                const originalItem = INVENTORY.find(i => i.id === cartItem.id);
+                const itemTotal = originalItem.price * cartItem.quantity;
+                subtotal += itemTotal;
+
+                const div = document.createElement('div');
+                div.className = "flex gap-4 p-3 rounded-lg bg-slate-50 border border-slate-100";
+                div.innerHTML = `
+                    <div class="flex-1">
+                        <h4 class="text-sm font-bold text-slate-800 line-clamp-1">${originalItem.name}</h4>
+                        <p class="text-xs text-slate-500 mb-2">₹${originalItem.price} / ${originalItem.unit}</p>
+                        <p class="text-xs font-semibold text-teal-700">₹${itemTotal}</p>
+                    </div>
+                    <div class="flex flex-col items-end justify-between gap-2">
+                         <button onclick="removeFromCart(${cartItem.id})" class="text-slate-400 hover:text-rose-500">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                        <div class="flex items-center bg-white rounded border border-slate-200 shadow-sm h-8">
+                            <button onclick="updateQuantity(${cartItem.id}, -1)" class="px-2 text-slate-500 hover:text-teal-600 hover:bg-slate-50 h-full rounded-l">-</button>
+                            <span class="px-2 text-xs font-semibold text-slate-700 w-8 text-center">${cartItem.quantity}</span>
+                            <button onclick="updateQuantity(${cartItem.id}, 1)" class="px-2 text-slate-500 hover:text-teal-600 hover:bg-slate-50 h-full rounded-r">+</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+
+            updateCartTotals(subtotal);
+            lucide.createIcons();
+        }
+
+        // --- ACTIONS ---
+        function addToCart(id, showNotification = true) {
+            const item = INVENTORY.find(i => i.id === id);
+            const existing = state.cart.find(c => c.id === id);
+
+            if (item.stock === 0) return;
+
+            if (existing) {
+                if (existing.quantity >= item.stock) {
+                    if(showNotification) showToast("Limit reached", "error");
+                    return;
+                }
+                existing.quantity++;
+            } else {
+                state.cart.push({ id, quantity: 1 });
+            }
+            
+            if(showNotification) showToast(`Added ${item.name}`);
+            renderCart();
+            animateCartIcon();
+        }
+
+        function updateQuantity(id, delta) {
+            const cartItem = state.cart.find(c => c.id === id);
+            const stockItem = INVENTORY.find(i => i.id === id);
+            if (!cartItem) return;
+            const newQty = cartItem.quantity + delta;
+            if (newQty > stockItem.stock) {
+                showToast("Limit reached", "error");
+                return;
+            }
+            if (newQty < 1) {
+                removeFromCart(id);
+                return;
+            }
+            cartItem.quantity = newQty;
+            renderCart();
+        }
+
+        function removeFromCart(id) {
+            state.cart = state.cart.filter(c => c.id !== id);
+            renderCart();
+        }
+
+        function updateCartTotals(subtotal) {
+            const total = subtotal; 
+            document.getElementById('cart-subtotal').textContent = `₹${subtotal}`;
+            document.getElementById('cart-total').textContent = `₹${total}`;
+            
+            document.getElementById('footer-total').textContent = `₹${total}`;
+            document.getElementById('footer-count').textContent = state.cart.reduce((acc, i) => acc + i.quantity, 0);
+            
+            // Mobile count
+            const mobileCount = document.getElementById('mobile-cart-count');
+            const count = state.cart.reduce((acc, i) => acc + i.quantity, 0);
+            mobileCount.textContent = count;
+            if(count > 0) mobileCount.classList.remove('hidden');
+            else mobileCount.classList.add('hidden');
+        }
+
+        // --- SEARCH ---
+        searchInput.addEventListener('input', (e) => {
+            state.searchQuery = e.target.value;
+            renderInventory();
+        });
+
+        // --- MODAL LOGIC ---
+        function toggleCartModal() {
+            if (cartModal.classList.contains('hidden')) {
+                cartModal.classList.remove('hidden');
+                setTimeout(() => {
+                    cartPanel.classList.remove('translate-x-full');
+                }, 10);
+            } else {
+                cartPanel.classList.add('translate-x-full');
+                setTimeout(() => {
+                    cartModal.classList.add('hidden');
+                }, 300);
+            }
+        }
+
+        // --- TRANSACTION ---
+        function startTransaction() {
+            const paymentOptions = document.getElementsByName('payment-method');
+            let selectedPayment = 'Digital';
+            for(let option of paymentOptions){
+                if(option.checked) selectedPayment = option.value;
+            }
+            const translatedPayment = t(selectedPayment.toLowerCase());
+
+            toggleCartModal(); // Close cart
+            const overlay = document.getElementById('transaction-overlay');
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+
+            state.lastOrderCart = JSON.parse(JSON.stringify(state.cart));
+
+            // Start enhanced animation sequence
+            const progressBar = document.getElementById('txn-progress-bar');
+            progressBar.style.width = "0%";
+            
+            setTimeout(() => { progressBar.style.width = "40%"; }, 100);
+            setTimeout(() => { progressBar.style.width = "80%"; }, 1200);
+            setTimeout(() => {
+                progressBar.style.width = "100%";
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+                showSuccessScreen(translatedPayment);
+            }, 2500);
+        }
+
+        function showSuccessScreen(paymentType) {
+            const successScreen = document.getElementById('success-screen');
+            const token = "T-" + Math.floor(100 + Math.random() * 900);
+            const totalAmount = document.getElementById('cart-total').textContent;
+            
+            document.getElementById('token-display').textContent = `#${token}`;
+            document.getElementById('success-amount').textContent = totalAmount;
+            document.getElementById('success-payment-type').textContent = paymentType;
+
+            // Generate QR Code
+            const qrData = `Token: ${token} | Code: MEDFLOW_VERIFIED_SECURE`;
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(qrData)}`;
+            document.getElementById('qr-code-img').src = qrUrl;
+
+            // Reset AI Discharge Section
+            document.getElementById('generate-summary-btn').classList.remove('hidden');
+            document.getElementById('summary-loader').classList.add('hidden');
+            document.getElementById('discharge-content').classList.add('hidden');
+            document.getElementById('discharge-content').innerHTML = '';
+
+            successScreen.classList.remove('hidden');
+            successScreen.classList.add('flex');
+            
+            state.cart = [];
+            renderCart();
+            
+            startTimer();
+        }
+
+        function startTimer() {
+            let duration = Math.floor(Math.random() * (480 - 240 + 1) + 240); 
+            const display = document.getElementById('countdown-timer');
+            
+            clearInterval(countdownInterval);
+            
+            updateTimerDisplay(duration, display);
+
+            countdownInterval = setInterval(() => {
+                duration--;
+                updateTimerDisplay(duration, display);
+
+                if (duration <= 0) {
+                    clearInterval(countdownInterval);
+                    if (display) display.textContent = "00:00";
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay(duration, display) {
+            let minutes = parseInt(duration / 60, 10);
+            let seconds = parseInt(duration % 60, 10);
+
+            minutes = minutes < 10 ? "0" + minutes : minutes;
+            seconds = seconds < 10 ? "0" + seconds : seconds;
+
+            if (display) display.textContent = minutes + ":" + seconds;
+        }
+
+        function resetApp() {
+            clearInterval(countdownInterval);
+            document.getElementById('success-screen').classList.add('hidden');
+            document.getElementById('success-screen').classList.remove('flex');
+            renderInventory();
+        }
+
+        // --- AI CHAT ---
+        function toggleAIChat() {
+            const modal = document.getElementById('ai-chat-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        document.getElementById('ai-chat-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('ai-chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            addChatMessage(message, 'user');
+            input.value = '';
+            const typingId = addTypingIndicator();
+
+            const inventoryContext = INVENTORY.map(i => `${i.name} (${i.category})`).join(', ');
+            const prompt = `You are an AI Pharmacist. Context: ${inventoryContext}. User Query: ${message}. Answer clearly.`;
+
+            try {
+                const response = await callGeminiAPI(prompt);
+                removeChatMessage(typingId);
+                addChatMessage(response, 'bot');
+            } catch (e) {
+                removeChatMessage(typingId);
+                addChatMessage("Sorry, I can't help right now.", 'bot');
+            }
+        });
+
+        function addChatMessage(text, sender) {
+            const container = document.getElementById('ai-chat-messages');
+            const div = document.createElement('div');
+            div.className = "flex gap-2 animate-fade-in";
+            
+            if (sender === 'bot') {
+                div.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 text-indigo-600">
+                        <i data-lucide="bot" class="w-4 h-4"></i>
+                    </div>
+                    <div class="bg-white p-3 rounded-2xl rounded-tl-none border border-slate-200 shadow-sm text-sm text-slate-700 prose prose-sm">
+                        ${marked.parse(text)}
+                    </div>
+                `;
+            } else {
+                div.innerHTML = `
+                    <div class="flex-1"></div>
+                    <div class="bg-indigo-600 text-white p-3 rounded-2xl rounded-tr-none shadow-sm text-sm max-w-[80%]">
+                        ${text}
+                    </div>
+                `;
+            }
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+            lucide.createIcons();
+        }
+
+        function addTypingIndicator() {
+            const container = document.getElementById('ai-chat-messages');
+            const id = 'typing-' + Date.now();
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = "flex gap-2 animate-fade-in";
+            div.innerHTML = `
+                 <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 text-indigo-600">
+                    <i data-lucide="bot" class="w-4 h-4"></i>
+                </div>
+                <div class="bg-white p-4 rounded-2xl rounded-tl-none border border-slate-200 shadow-sm flex gap-1 items-center h-10">
+                    <div class="w-1.5 h-1.5 bg-slate-400 rounded-full typing-dot"></div>
+                    <div class="w-1.5 h-1.5 bg-slate-400 rounded-full typing-dot"></div>
+                    <div class="w-1.5 h-1.5 bg-slate-400 rounded-full typing-dot"></div>
+                </div>
+            `;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+            return id;
+        }
+
+        function removeChatMessage(id) {
+            const el = document.getElementById(id);
+            if(el) el.remove();
+        }
+
+        async function generateDischargeSummary() {
+            const btn = document.getElementById('generate-summary-btn');
+            const loader = document.getElementById('summary-loader');
+            const content = document.getElementById('discharge-content');
+
+            btn.classList.add('hidden');
+            loader.classList.remove('hidden');
+
+            const medicines = state.lastOrderCart.map(c => {
+                const item = INVENTORY.find(i => i.id === c.id);
+                return `${item.name} (Qty: ${c.quantity})`;
+            }).join(', ');
+
+            if (!medicines) {
+                 loader.classList.add('hidden');
+                 content.classList.remove('hidden');
+                 content.innerHTML = "<p class='text-red-500'>Error: No medicines found.</p>";
+                 return;
+            }
+
+            const prompt = `Create a patient discharge summary for: ${medicines}. Include usage and warnings in simple bullet points.`;
+            try {
+                const response = await callGeminiAPI(prompt);
+                loader.classList.add('hidden');
+                content.classList.remove('hidden');
+                content.innerHTML = marked.parse(response);
+            } catch (e) {
+                loader.classList.add('hidden');
+                content.classList.remove('hidden');
+                content.innerHTML = "Error generating summary.";
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.textContent = message;
+            
+            if (type === 'error') {
+                iconEl.setAttribute('data-lucide', 'alert-circle');
+                toast.classList.remove('bg-slate-800');
+                toast.classList.add('bg-rose-600');
+            } else {
+                iconEl.setAttribute('data-lucide', 'check-circle');
+                toast.classList.remove('bg-rose-600');
+                toast.classList.add('bg-slate-800');
+            }
+            
+            lucide.createIcons();
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function animateCartIcon() {
+            const btn = document.querySelector('.md\\:flex .bg-teal-50');
+            if(btn) {
+                btn.classList.add('scale-110');
+                setTimeout(() => btn.classList.remove('scale-110'), 200);
+            }
+        }
+
+    </script>
+</body>
+</html>
